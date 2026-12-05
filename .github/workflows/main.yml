@@ -1,6 +1,15 @@
 name: Cloud PC
 on:
   workflow_dispatch:
+    inputs:
+      os:
+        description: 'Windows version'
+        type: choice
+        default: windows-latest
+        options:
+          - windows-latest
+          - windows-2025
+          - windows-2022
 permissions:
   contents: read
 concurrency:
@@ -8,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   desktop:
-    runs-on: windows-latest
+    runs-on: ${{ inputs.os }}
     timeout-minutes: 360
     defaults:
       run:
