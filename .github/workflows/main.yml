@@ -118,7 +118,9 @@ jobs:
           sudo useradd -m -s /bin/bash rdp || true
           echo "rdp:${RD_PASSWORD}" | sudo chpasswd
           sudo usermod -aG sudo,ssl-cert rdp
-          echo "xfce4-session" | sudo tee /home/rdp/.xsession >/dev/null
+          printf '%s\n' 'unset DBUS_SESSION_BUS_ADDRESS' 'unset XDG_RUNTIME_DIR' \
+            'export XDG_CONFIG_DIRS=/etc/xdg' 'export XDG_DATA_DIRS=/usr/local/share:/usr/share' \
+            'exec startxfce4' | sudo tee /home/rdp/.xsession >/dev/null
           sudo chown rdp:rdp /home/rdp/.xsession
           sudo systemctl enable --now xrdp
           sudo systemctl restart xrdp
@@ -142,8 +144,15 @@ jobs:
           # Virtual display + XFCE session for RustDesk (separate from the xrdp session)
           sudo systemd-run --unit=cloudpc-xvfb Xvfb :99 -screen 0 1920x1080x24
           sleep 2
+          sudo loginctl enable-linger rdp
+          sleep 2
+          RDP_UID=$(id -u rdp)
           sudo systemd-run --unit=cloudpc-xfce --uid=rdp \
-            --setenv=DISPLAY=:99 --setenv=HOME=/home/rdp dbus-launch startxfce4
+            --setenv=DISPLAY=:99 --setenv=HOME=/home/rdp \
+            --setenv=XDG_RUNTIME_DIR=/run/user/${RDP_UID} \
+            --setenv=XDG_CONFIG_DIRS=/etc/xdg \
+            --setenv=XDG_DATA_DIRS=/usr/local/share:/usr/share \
+            dbus-launch --exit-with-session startxfce4
           sleep 3
 
           # Direct IP access on 21118 + fixed password
