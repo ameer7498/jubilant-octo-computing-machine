@@ -118,10 +118,10 @@ jobs:
           sudo useradd -m -s /bin/bash rdp || true
           echo "rdp:${RD_PASSWORD}" | sudo chpasswd
           sudo usermod -aG sudo,ssl-cert rdp
-          printf '%s\n' 'unset DBUS_SESSION_BUS_ADDRESS' 'unset XDG_RUNTIME_DIR' \
-            'export XDG_CONFIG_DIRS=/etc/xdg' 'export XDG_DATA_DIRS=/usr/local/share:/usr/share' \
-            'exec startxfce4' | sudo tee /home/rdp/.xsession >/dev/null
-          sudo chown rdp:rdp /home/rdp/.xsession
+          printf '%s\n' 'export XDG_CONFIG_DIRS=/etc/xdg' \
+            'export XDG_DATA_DIRS=/usr/local/share:/usr/share' \
+            'exec dbus-launch --exit-with-session startxfce4' | sudo tee /home/rdp/.xsession >/dev/null
+          sudo chown -R rdp:rdp /home/rdp
           sudo systemctl enable --now xrdp
           sudo systemctl restart xrdp
 
@@ -193,6 +193,9 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
+          echo "--- cloudpc-xfce log ---"
+          sudo journalctl -u cloudpc-xfce --no-pager | tail -n 30 || true
+          systemctl is-active cloudpc-xvfb cloudpc-xfce cloudpc-rustdesk xrdp || true
           echo
           echo "=== CONNECT ==="
           echo "RustDesk : ${TAILSCALE_IP}:21118"
@@ -207,6 +210,13 @@ jobs:
                 sudo systemctl restart "$svc" || true
               fi
             done
+            n=$(( ${n:-0} + 1 ))
+            if [ $(( n % 3 )) -eq 0 ]; then
+              echo "--- ~/.xsession-errors (last 15 lines) ---"
+              sudo tail -n 15 /home/rdp/.xsession-errors 2>/dev/null || echo "(none yet)"
+              echo "--- xrdp-sesman log (last 10 lines) ---"
+              sudo tail -n 10 /var/log/xrdp-sesman.log 2>/dev/null || true
+            fi
             echo "Session remaining: $(( (end - $(date +%s)) / 60 )) minutes."
             sleep 60
           done
