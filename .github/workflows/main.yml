@@ -3,16 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       os:
-        description: 'OS version'
+        description: 'Windows version'
         type: choice
         default: windows-latest
         options:
           - windows-latest
           - windows-2025
           - windows-2022
-          - ubuntu-latest
-          - ubuntu-24.04
-          - ubuntu-22.04
 permissions:
   contents: read
 concurrency:
@@ -33,37 +30,86 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # ---------------- Windows ----------------
       - name: Unpack scripts
-        if: runner.os == 'Windows'
         run: |
-          # <<< الصق هنا نفس محتوى الخطوة الأصلية بالكامل (الـ $payload والـ checksum) بدون أي تغيير >>>
+          $payload = @'
+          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
+          '@
+          $zip = Join-Path $env:RUNNER_TEMP "scripts.zip"
+          [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($payload))
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne "cec89d72afe46c130519e938e8307ab6cd595f2a856a020e28321ccec69883f0") { throw "Bundled scripts checksum mismatch." }
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:GITHUB_WORKSPACE -Force
+          Remove-Item $zip -Force
 
       - name: Validate settings and scripts
         run: |
           if ([string]::IsNullOrWhiteSpace($env:TS_KEY)) { throw 'Add TAILSCALE_AUTH_KEY to repository secrets.' }
           if ($env:RD_PASSWORD.Length -lt 12) { throw 'RD_PASSWORD must be at least 12 characters.' }
-          if ($env:RUNNER_OS -eq 'Windows') {
-            Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
-              $tokens = $null; $errors = $null
-              [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
-              if ($errors.Count) { throw ($errors | Out-String) }
-            }
+          Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count) { throw ($errors | Out-String) }
           }
 
       - name: Set up RDP
-        if: runner.os == 'Windows'
         continue-on-error: true
         timeout-minutes: 5
         run: .\scripts\Setup-RDP.ps1
 
       - name: Connect Tailscale and RustDesk
-        if: runner.os == 'Windows'
         timeout-minutes: 20
         run: .\scripts\Setup-Remote.ps1
 
       - name: Copy repo files to Downloads
-        if: runner.os == 'Windows'
         run: |
           $src = "$env:GITHUB_WORKSPACE\Codebase"
           $downloads = "C:\Users\RDP\Downloads"
@@ -76,7 +122,6 @@ jobs:
           }
 
       - name: Check ports
-        if: runner.os == 'Windows'
         run: |
           foreach ($port in 21118, 3389) {
             $r = Test-NetConnection -ComputerName $env:TAILSCALE_IP -Port $port -WarningAction SilentlyContinue
@@ -84,7 +129,6 @@ jobs:
           }
 
       - name: Session - connect now
-        if: runner.os == 'Windows'
         run: |
           Write-Host "`n=== CONNECT ==="
           Write-Host "RustDesk : $($env:TAILSCALE_IP):21118"
@@ -105,133 +149,11 @@ jobs:
             Start-Sleep -Seconds ([math]::Min(60, [math]::Max(1, ($end - (Get-Date)).TotalSeconds)))
           }
 
-      # ---------------- Linux ----------------
-      - name: Linux - desktop and RDP (XFCE + xrdp)
-        if: runner.os == 'Linux'
-        shell: bash
-        timeout-minutes: 10
-        run: |
-          set -e
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            xfce4 xfce4-terminal dbus-x11 xrdp xorgxrdp xvfb netcat-openbsd
-          sudo useradd -m -s /bin/bash rdp || true
-          echo "rdp:${RD_PASSWORD}" | sudo chpasswd
-          sudo usermod -aG sudo,ssl-cert rdp
-          printf '%s\n' 'export XDG_CONFIG_DIRS=/etc/xdg' \
-            'export XDG_DATA_DIRS=/usr/local/share:/usr/share' \
-            'exec dbus-launch --exit-with-session startxfce4' | sudo tee /home/rdp/.xsession >/dev/null
-          sudo chown -R rdp:rdp /home/rdp
-          sudo systemctl enable --now xrdp
-          sudo systemctl restart xrdp
-
-      - name: Linux - Tailscale and RustDesk
-        if: runner.os == 'Linux'
-        shell: bash
-        timeout-minutes: 20
-        run: |
-          set -e
-          # Tailscale
-          curl -fsSL https://tailscale.com/install.sh | sh
-          sudo tailscale up --authkey "$TS_KEY" --hostname "cloud-pc-linux-${GITHUB_RUN_ID}" --accept-dns=false
-          TS_IP=$(tailscale ip -4 | head -n1)
-          echo "TAILSCALE_IP=$TS_IP" >> "$GITHUB_ENV"
-
-          # RustDesk
-          gh release download --repo rustdesk/rustdesk --pattern 'rustdesk-*-x86_64.deb' --dir /tmp --clobber
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/rustdesk-*-x86_64.deb
-
-          # Virtual display + XFCE session for RustDesk (separate from the xrdp session)
-          sudo systemd-run --unit=cloudpc-xvfb Xvfb :99 -screen 0 1920x1080x24
-          sleep 2
-          sudo loginctl enable-linger rdp
-          sleep 2
-          RDP_UID=$(id -u rdp)
-          sudo systemd-run --unit=cloudpc-xfce --uid=rdp \
-            --setenv=DISPLAY=:99 --setenv=HOME=/home/rdp \
-            --setenv=XDG_RUNTIME_DIR=/run/user/${RDP_UID} \
-            --setenv=XDG_CONFIG_DIRS=/etc/xdg \
-            --setenv=XDG_DATA_DIRS=/usr/local/share:/usr/share \
-            dbus-launch --exit-with-session startxfce4
-          sleep 3
-
-          # Direct IP access on 21118 + fixed password
-          sudo rustdesk --option direct-server Y || true
-          sudo rustdesk --option direct-access-port 21118 || true
-          sudo rustdesk --password "$RD_PASSWORD" || true
-          sudo -u rdp env HOME=/home/rdp rustdesk --option direct-server Y || true
-          sudo -u rdp env HOME=/home/rdp rustdesk --option direct-access-port 21118 || true
-          sudo systemctl enable --now rustdesk || true
-          sudo systemd-run --unit=cloudpc-rustdesk --uid=rdp \
-            --setenv=DISPLAY=:99 --setenv=HOME=/home/rdp rustdesk
-
-      - name: Linux - copy repo files to Downloads
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          src="$GITHUB_WORKSPACE/Codebase"
-          dst="/home/rdp/Downloads"
-          if [ -d "$src" ]; then
-            sudo mkdir -p "$dst"
-            sudo cp -r "$src"/. "$dst"/
-            sudo chown -R rdp:rdp "$dst"
-            echo "Files copied to $dst"
-          else
-            echo "No Codebase folder in repo, skipping."
-          fi
-
-      - name: Linux - check ports
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          for port in 21118 3389; do
-            if nc -z -w 5 "$TAILSCALE_IP" "$port"; then r=True; else r=False; fi
-            echo "Port $port reachable: $r"
-          done
-
-      - name: Linux - session, connect now
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          echo "--- cloudpc-xfce log ---"
-          sudo journalctl -u cloudpc-xfce --no-pager | tail -n 30 || true
-          systemctl is-active cloudpc-xvfb cloudpc-xfce cloudpc-rustdesk xrdp || true
-          echo
-          echo "=== CONNECT ==="
-          echo "RustDesk : ${TAILSCALE_IP}:21118"
-          echo "RDP      : ${TAILSCALE_IP}:3389  (user: rdp)"
-          echo "Password : the fixed password (same for both)"
-          echo "==============="
-          end=$(( $(date +%s) + 360*60 ))
-          while [ "$(date +%s)" -lt "$end" ]; do
-            for svc in xrdp tailscaled cloudpc-xvfb cloudpc-xfce cloudpc-rustdesk; do
-              if ! systemctl is-active --quiet "$svc"; then
-                echo "WARNING: $svc stopped - restarting"
-                sudo systemctl restart "$svc" || true
-              fi
-            done
-            n=$(( ${n:-0} + 1 ))
-            if [ $(( n % 3 )) -eq 0 ]; then
-              echo "--- ~/.xsession-errors (last 15 lines) ---"
-              sudo tail -n 15 /home/rdp/.xsession-errors 2>/dev/null || echo "(none yet)"
-              echo "--- xrdp-sesman log (last 10 lines) ---"
-              sudo tail -n 10 /var/log/xrdp-sesman.log 2>/dev/null || true
-            fi
-            echo "Session remaining: $(( (end - $(date +%s)) / 60 )) minutes."
-            sleep 60
-          done
-
-      # ---------------- Cleanup ----------------
       - name: Disconnect and clean up
         if: always()
         run: |
-          if ($env:RUNNER_OS -eq 'Windows') {
-            Stop-Service RustDesk -Force -ErrorAction SilentlyContinue
-            $ts = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
-            if (Test-Path $ts) { & $ts logout }
-          } else {
-            sudo systemctl stop cloudpc-rustdesk rustdesk 2>$null
-            sudo tailscale logout 2>$null
-          }
+          Stop-Service RustDesk -Force -ErrorAction SilentlyContinue
+          $ts = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
+          if (Test-Path $ts) { & $ts logout }
           Write-Host 'Session ended.'
           exit 0
